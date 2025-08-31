@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Segmenter</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container py-4">
+        <header class="pb-3 mb-4 border-bottom">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-scissors fa-2x me-3 text-primary"></i>
+                <h1 class="fs-4">YouTube Video Segmenter</h1>
+            </div>
+        </header>
+
+        <main>
+            <!-- Error Messages -->
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <div id="alert-container"></div>
+
+            <!-- Input Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2 class="card-title h5">Step 1: Enter YouTube URL</h2>
+                </div>
+                <div class="card-body">
+                    <form id="youtube-form">
+                        <div class="mb-3">
+                            <label for="youtube-url" class="form-label">YouTube URL</label>
+                            <input type="url" class="form-control" id="youtube-url" name="youtube_url" 
+                                placeholder="https://www.youtube.com/watch?v=..." required>
+                            <div class="form-text">Gib die URL eines YouTube-Videos mit Untertiteln/Transkripten ein.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="process-btn">
+                            <i class="fas fa-play me-1"></i> Video verarbeiten
+                        </button>
+                        
+                        <div class="alert alert-info small mt-3" role="alert">
+                            <strong>Hinweis:</strong> Falls der YouTube-Download fehlschlägt (was oft passieren kann), kannst du auch dein eigenes Video hochladen und mit dem extrahierten Transkript segmentieren.
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Direct Upload Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2 class="card-title h5">Alternativ: Video direkt hochladen</h2>
+                </div>
+                <div class="card-body">
+                    <p>Du kannst auch direkt ein Video hochladen, falls der YouTube-Download nicht funktioniert.</p>
+                    <form id="direct-upload-form" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="direct-video-file" class="form-label">Videodatei auswählen</label>
+                            <input type="file" class="form-control" id="direct-video-file" name="video_file" 
+                                   accept="video/*" required>
+                            <div class="form-text">Unterstützte Formate: MP4, AVI, MOV, etc.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="direct-transcript-file" class="form-label">Transkript-Datei (optional)</label>
+                            <input type="file" class="form-control" id="direct-transcript-file" name="transcript_file" 
+                                   accept=".txt,.srt,.vtt,.json">
+                            <div class="form-text">Optional: SRT, VTT, TXT oder JSON Untertitel/Transkript-Datei</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success" id="direct-upload-btn">
+                            <i class="fas fa-upload me-1"></i> Video hochladen und verarbeiten
+                        </button>
+                        
+                        <div class="progress mt-3 d-none" id="direct-upload-progress-container">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" id="direct-upload-progress-bar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-center d-none mt-2" id="direct-upload-status">Uploading...</p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="card mb-4 d-none" id="progress-section">
+                <div class="card-header">
+                    <h2 class="card-title h5">Processing</h2>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" id="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p id="status-message">Initializing...</p>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card mb-4 d-none" id="results-section">
+                <div class="card-header">
+                    <h2 class="card-title h5">Extracted Video Segment</h2>
+                </div>
+                <div class="card-body">
+                    <div id="segments-container">
+                        <!-- Single segment will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="pt-3 mt-4 text-body-secondary border-top">
+            <div class="text-center">
+                <p>&copy; 2023 YouTube Video Segmenter</p>
+                <p class="small">This tool extracts YouTube video transcripts, segments videos, and allows you to download individual clips named by their content.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Upload Video Modal -->
+    <div class="modal fade" id="upload-modal" tabindex="-1" aria-labelledby="upload-modal-title" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="upload-modal-title">Video hochladen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Da der Download von YouTube fehlgeschlagen ist, kannst du dein eigenes Video hochladen und es mit dem extrahierten Transkript segmentieren.</p>
+                    
+                    <form id="upload-form" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="video-file" class="form-label">Videodatei auswählen</label>
+                            <input type="file" class="form-control" id="video-file" name="video_file" 
+                                   accept="video/*" required>
+                            <div class="form-text">Unterstützte Formate: MP4, AVI, MOV, etc.</div>
+                        </div>
+                        
+                        <div class="progress mb-3 d-none" id="upload-progress-container">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" id="upload-progress-bar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-center d-none" id="upload-status">Uploading...</p>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="button" class="btn btn-primary" id="upload-submit-btn">Hochladen und verarbeiten</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
+

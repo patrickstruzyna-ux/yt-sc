@@ -1,0 +1,67 @@
+# Projektanalyse: YouTube Video Segmenter
+
+## 1. Ursprüngliche Anforderungen des Projekts
+
+Das Projekt "YouTube Video Segmenter" wurde mit folgenden Anforderungen entwickelt:
+
+- Extraktion von Transkripten aus YouTube-Videos
+- Segmentierung von Videos basierend auf den extrahierten Transkripten
+- Möglichkeit, einzelne Videosegmente herunterzuladen
+- Bereitstellung einer Weboberfläche für die einfache Nutzung
+- Alternative Möglichkeit, eigene Videos hochzuladen, falls der YouTube-Download fehlschlägt
+- Speicherung von verarbeiteten Videos und deren Metadaten in einer Datenbank
+- Bereitstellung einer Konsolenanwendung als Alternative zur Weboberfläche
+
+## 2. Projektbeschreibung und Funktionalität
+
+Der YouTube Video Segmenter ist eine Anwendung, die es ermöglicht, YouTube-Videos zu segmentieren und einzelne Abschnitte basierend auf dem Transkript zu extrahieren. Die Anwendung besteht aus zwei Hauptkomponenten:
+
+### Weboberfläche (Flask-Anwendung)
+- Benutzerfreundliche Oberfläche zum Eingeben von YouTube-URLs
+- Extraktion von Transkripten in verschiedenen Sprachen (Deutsch, Englisch)
+- Automatische Segmentierung des Videos basierend auf dem Transkript
+- Download-Möglichkeit für extrahierte Videosegmente
+- Alternative Upload-Funktion für eigene Videos, falls der YouTube-Download fehlschlägt
+- Fortschrittsanzeige während der Verarbeitung
+- Responsive Design mit Bootstrap
+
+### Konsolenanwendung
+- Verarbeitung von YouTube-Videos über die Kommandozeile
+- Speicherung von Original-Videos, Untertiteln und Segmenten in separaten Archiv-Ordnern
+- Datenbank-Integration zur Speicherung von Metadaten der verarbeiteten Videos
+- Interaktiver Modus für die einfache Bedienung
+
+### Technische Funktionen
+- YouTube-Transkript-Extraktion mit der YouTube Transcript API
+- Video-Download mit yt-dlp (mit Fehlerbehandlung und Geo-Bypass)
+- Videoverarbeitung mit moviepy für die Segmentierung
+- Datenbank-Integration mit SQLite zur Speicherung von Metadaten
+- Temporäre Dateiverwaltung für effiziente Ressourcennutzung
+- Fehlerbehandlung und Logging für robuste Ausführung
+
+## 3. Aktueller Status (erreichte Ziele, Todos)
+
+### Erreichte Ziele
+- Funktionsfähige Weboberfläche mit Flask implementiert
+- Erfolgreiche Extraktion von YouTube-Transkripten
+- Grundlegende Videosegmentierung implementiert (derzeit wird ein Segment aus der Mitte des Videos extrahiert)
+- Upload-Funktion für eigene Videos implementiert
+- Datenbank-Integration für die Konsolenanwendung realisiert
+- Fehlerbehandlung für YouTube-Downloads implementiert
+- Archivierung von Original-Videos, Untertiteln und Segmenten
+
+### Todos
+- Implementierung einer fortgeschritteneren Segmentierungslogik (aktuell wird nur ein Segment aus der Mitte extrahiert)
+- Verbesserung der Transkript-Verarbeitung für verschiedene Sprachen und Formate
+- Integration von Spracherkennung für hochgeladene Videos ohne Transkript
+- Optimierung der Videokonvertierung für bessere Qualität und Geschwindigkeit
+- Erweiterung der Datenbank-Funktionalität für die Weboberfläche
+- Implementierung von Benutzerkonten für die Speicherung von Verarbeitungshistorie
+- Verbesserung der Fehlerbehandlung bei fehlgeschlagenen YouTube-Downloads
+- Hinzufügen von Funktionen zur Batch-Verarbeitung mehrerer Videos
+
+## 4. Gesamtfortschritt des Projekts in Prozent
+
+65
+
+Der Gesamtfortschritt des Projekts liegt bei etwa 65%. Die grundlegende Funktionalität ist implementiert und funktionsfähig, aber es gibt noch Raum für Verbesserungen und Erweiterungen, insbesondere bei der Segmentierungslogik und der Integration fortgeschrittener Funktionen wie Spracherkennung und Benutzerkonten.
